@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片点击调试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        
+        .debug-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .debug-image {
+            width: 300px;
+            height: 200px;
+            object-fit: cover;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            margin: 10px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .debug-image:hover {
+            transform: scale(1.05);
+            border-color: #007bff;
+        }
+        
+        .debug-log {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1>图片点击调试</h1>
+    
+    <div class="debug-container">
+        <h2>调试日志</h2>
+        <div id="debug-log" class="debug-log">调试日志将显示在这里...</div>
+        <button onclick="clearDebugLog()">清空日志</button>
+    </div>
+    
+    <div class="debug-container">
+        <h2>测试1: 直接调用openImageModal</h2>
+        <button onclick="testDirectCall()">直接调用openImageModal</button>
+    </div>
+    
+    <div class="debug-container">
+        <h2>测试2: 模拟网站中的图片结构</h2>
+        <div class="portfolio-item" style="position: relative; overflow: hidden; border-radius: 8px; width: 300px;">
+            <div class="item-image" style="position: relative; display: block; pointer-events: auto; z-index: 12;">
+                <img src="https://picsum.photos/seed/debug1/300/200.jpg" class="debug-image" alt="测试图片" style="position: relative; z-index: 15; pointer-events: auto; cursor: zoom-in;">
+            </div>
+            <div class="item-overlay" style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.7); color: white; padding: 10px; pointer-events: none; z-index: 5;">
+                <h3>测试图片</h3>
+                <p>测试图片点击功能</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="debug-container">
+        <h2>测试3: 检查事件监听器</h2>
+        <button onclick="checkEventListeners()">检查图片事件监听器</button>
+        <div id="event-listeners-result"></div>
+    </div>
+
+    <script>
+        // 调试日志函数
+        function debugLog(message) {
+            const logElement = document.getElementById('debug-log');
+            const timestamp = new Date().toLocaleTimeString();
+            logElement.textContent += `[${timestamp}] ${message}\n`;
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+        
+        function clearDebugLog() {
+            document.getElementById('debug-log').textContent = '';
+        }
+        
+        // 模拟openImageModal函数
+        function openImageModal(imageSrc, title, description) {
+            debugLog(`openImageModal被调用: imageSrc=${imageSrc}, title=${title}, description=${description}`);
+            alert(`图片模态框已打开\n\n图片: ${imageSrc}\n标题: ${title}\n描述: ${description}`);
+            return true;
+        }
+        
+        // 测试1: 直接调用
+        function testDirectCall() {
+            debugLog('测试直接调用openImageModal...');
+            try {
+                const result = openImageModal('https://picsum.photos/seed/direct/800/600.jpg', '直接调用测试', '这是直接调用的测试');
+                if (result) {
+                    debugLog('✓ 直接调用成功');
+                }
+            } catch (error) {
+                debugLog(`✗ 直接调用失败: ${error.message}`);
+            }
+        }
+        
+        // 测试2: 为图片添加点击事件
+        document.addEventListener('DOMContentLoaded', function() {
+            const testImage = document.querySelector('.debug-image');
+            if (testImage) {
+                debugLog('为测试图片添加点击事件监听器...');
+                
+                testImage.addEventListener('click', function(e) {
+                    debugLog('图片点击事件触发!');
+                    debugLog(`事件对象: ${JSON.stringify({
+                        type: e.type,
+                        target: e.target.tagName,
+                        currentTarget: e.currentTarget.tagName,
+                        stopPropagation: typeof e.stopPropagation,
+                        preventDefault: typeof e.preventDefault
+                    })}`);
+                    
+                    e.stopPropagation();
+                    e.preventDefault();
+                    
+                    debugLog('调用openImageModal...');
+                    openImageModal('https://picsum.photos/seed/clicked/800/600.jpg', '点击测试', '这是通过点击图片打开的');
+                });
+                
+                debugLog('图片点击事件监听器已添加');
+            } else {
+                debugLog('✗ 找不到测试图片元素');
+            }
+        });
+        
+        // 测试3: 检查事件监听器
+        function checkEventListeners() {
+            const testImage = document.querySelector('.debug-image');
+            const resultElement = document.getElementById('event-listeners-result');
+            
+            if (testImage) {
+                debugLog('检查图片事件监听器...');
+                
+                // 检查是否有onclick属性
+                if (testImage.onclick) {
+                    debugLog('✓ 图片有onclick属性');
+                } else {
+                    debugLog('✗ 图片没有onclick属性');
+                }
+                
+                // 检查CSS样式
+                const computedStyle = window.getComputedStyle(testImage);
+                debugLog(`图片CSS样式: pointer-events=${computedStyle.pointerEvents}, cursor=${computedStyle.cursor}, z-index=${computedStyle.zIndex}`);
+                
+                // 检查父元素样式
+                const parentElement = testImage.parentElement;
+                const parentStyle = window.getComputedStyle(parentElement);
+                debugLog(`父元素CSS样式: pointer-events=${parentStyle.pointerEvents}, z-index=${parentStyle.zIndex}`);
+                
+                resultElement.innerHTML = '<div style="color: green;">检查完成，请查看调试日志</div>';
+            } else {
+                debugLog('✗ 找不到测试图片元素');
+                resultElement.innerHTML = '<div style="color: red;">找不到测试图片元素</div>';
+            }
+        }
+        
+        // 页面加载完成
+        document.addEventListener('DOMContentLoaded', function() {
+            debugLog('页面加载完成');
+        });
+    </script>
+</body>
+</html>

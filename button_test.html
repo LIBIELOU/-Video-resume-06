@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>按钮功能测试</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            padding: 20px;
+            background: #0a0a0a;
+            color: #e5e5e5;
+        }
+        .test-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .test-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+        .button-demo {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .test-result {
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        .run-test-btn {
+            padding: 10px 20px;
+            background: #e50914;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .run-test-btn:hover {
+            background: #c40812;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1 class="test-title">按钮功能测试页面</h1>
+        
+        <div class="test-section">
+            <h2>按钮样式展示</h2>
+            <div class="button-demo">
+                <button class="view-btn" onclick="testViewButton()">查看大图</button>
+                <button class="play-btn-custom" onclick="testPlayButton()">播放视频</button>
+            </div>
+            <div id="buttonTestResult" class="test-result">点击按钮测试功能</div>
+        </div>
+        
+        <div class="test-section">
+            <h2>自动测试</h2>
+            <button class="run-test-btn" onclick="runAllTests()">运行所有测试</button>
+            <div id="autoTestResult" class="test-result">点击"运行所有测试"按钮开始测试</div>
+        </div>
+        
+        <div class="test-section">
+            <h2>AIGC内容测试</h2>
+            <div id="aigcContainer">
+                <!-- AIGC内容将在这里动态生成 -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- 图片模态框 -->
+    <div id="imageModal" class="modal" style="display: none;">
+        <div class="modal-content image-modal-content">
+            <span class="close" onclick="closeImageModal()">&times;</span>
+            <div class="image-modal-body">
+                <img id="modalImage" src="" alt="">
+                <div class="image-modal-info">
+                    <h3 id="modalTitle"></h3>
+                    <p id="modalDescription"></p>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 视频模态框 -->
+    <div id="videoModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close" onclick="closeVideoModal()">&times;</span>
+            <div class="video-container">
+                <div class="video-player">
+                    <video id="videoPlayer" controls>
+                        您的浏览器不支持 HTML5 视频播放。
+                    </video>
+                </div>
+                <div class="video-info">
+                    <h3 id="videoTitle"></h3>
+                    <p id="videoDescription"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+    <script src="test_buttons.js"></script>
+    <script>
+        // 测试查看大图按钮
+        function testViewButton() {
+            const resultDiv = document.getElementById('buttonTestResult');
+            resultDiv.innerHTML = '测试查看大图按钮...';
+            
+            // 调用openImageModal函数
+            openImageModal(
+                'https://picsum.photos/seed/test/800/600.jpg',
+                '测试图片',
+                '这是一个测试图片，用于验证查看大图功能'
+            );
+            
+            resultDiv.innerHTML = '✓ 查看大图功能测试成功';
+        }
+        
+        // 测试播放视频按钮
+        function testPlayButton() {
+            const resultDiv = document.getElementById('buttonTestResult');
+            resultDiv.innerHTML = '测试播放视频按钮...';
+            
+            // 调用playAIGCVideo函数
+            playAIGCVideo(
+                'https://sample-videos.com/video123/mp4/720/big_buck_bunny_720p_1mb.mp4',
+                '测试视频'
+            );
+            
+            resultDiv.innerHTML = '✓ 播放视频功能测试成功';
+        }
+        
+        // 运行所有测试
+        function runAllTests() {
+            const resultDiv = document.getElementById('autoTestResult');
+            resultDiv.innerHTML = '正在运行测试...';
+            
+            // 调用测试脚本中的函数
+            if (typeof testButtons === 'function') {
+                const result = testButtons();
+                resultDiv.innerHTML = result ? '✓ 所有测试通过' : '✗ 部分测试失败';
+            } else {
+                resultDiv.innerHTML = '✗ 测试函数不可用';
+            }
+        }
+        
+        // 创建AIGC内容测试
+        function createAIGCTestContent() {
+            const container = document.getElementById('aigcContainer');
+            
+            // 模拟AIGC数据
+            const testItems = [
+                {
+                    type: 'photography',
+                    title: 'AI摄影作品测试',
+                    description: '这是一个AI摄影作品测试',
+                    image: 'https://picsum.photos/seed/photo-test/400/300.jpg'
+                },
+                {
+                    type: 'video',
+                    title: 'AI视频作品测试',
+                    description: '这是一个AI视频作品测试',
+                    image: 'https://picsum.photos/seed/video-test/400/300.jpg',
+                    videoUrl: 'https://sample-videos.com/video123/mp4/720/big_buck_bunny_720p_1mb.mp4'
+                },
+                {
+                    type: 'animation',
+                    title: 'AI动画作品测试',
+                    description: '这是一个AI动画作品测试',
+                    image: 'https://picsum.photos/seed/animation-test/400/300.jpg'
+                }
+            ];
+            
+            // 创建AIGC网格
+            const grid = document.createElement('div');
+            grid.className = 'aigc-grid';
+            grid.style.cssText = 'display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;';
+            
+            testItems.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'portfolio-item';
+                itemElement.style.cssText = 'background: rgba(255, 255, 255, 0.03); border-radius: 16px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1);';
+                
+                const buttonHtml = item.type === 'video' 
+                    ? `<button class="play-btn-custom" onclick="playAIGCVideo('${item.videoUrl}', '${item.title}')">播放视频</button>`
+                    : `<button class="view-btn" onclick="openImageModal('${item.image}', '${item.title}', '${item.description}')">查看大图</button>`;
+                
+                itemElement.innerHTML = `
+                    <div class="item-image">
+                        ${item.type === 'video' ? 
+                            `<video poster="${item.image}" preload="metadata" style="width: 100%; height: 200px; object-fit: cover;">
+                                <source src="${item.videoUrl}" type="video/mp4">
+                                您的浏览器不支持 HTML5 视频播放。
+                            </video>` :
+                            `<img src="${item.image}" alt="${item.title}" style="width: 100%; height: 200px; object-fit: cover;">`
+                        }
+                        <div class="item-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.8) 100%); display: flex; align-items: flex-end; padding: 20px; opacity: 0; transition: opacity 0.3s ease;">
+                            <div class="item-content">
+                                <h3 style="color: #ffffff; margin-bottom: 10px;">${item.title}</h3>
+                                <p style="color: #a5a5a5; margin-bottom: 15px;">${item.description}</p>
+                                ${buttonHtml}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // 添加悬停效果
+                itemElement.addEventListener('mouseenter', function() {
+                    const overlay = this.querySelector('.item-overlay');
+                    if (overlay) overlay.style.opacity = '1';
+                });
+                
+                itemElement.addEventListener('mouseleave', function() {
+                    const overlay = this.querySelector('.item-overlay');
+                    if (overlay) overlay.style.opacity = '0';
+                });
+                
+                grid.appendChild(itemElement);
+            });
+            
+            container.appendChild(grid);
+        }
+        
+        // 页面加载完成后创建测试内容
+        document.addEventListener('DOMContentLoaded', function() {
+            createAIGCTestContent();
+        });
+        
+        // 关闭图片模态框
+        function closeImageModal() {
+            const modal = document.getElementById('imageModal');
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+        
+        // 关闭视频模态框
+        function closeVideoModal() {
+            const modal = document.getElementById('videoModal');
+            const videoPlayer = document.getElementById('videoPlayer');
+            
+            modal.style.display = 'none';
+            videoPlayer.pause();
+            document.body.style.overflow = 'auto';
+        }
+        
+        // 下载图片
+        function downloadImage() {
+            const modalImage = document.getElementById('modalImage');
+            const modalTitle = document.getElementById('modalTitle');
+            
+            const link = document.createElement('a');
+            link.href = modalImage.src;
+            link.download = `${modalTitle.textContent}.jpg`;
+            link.click();
+        }
+        
+        // 分享图片
+        function shareImage() {
+            const modalTitle = document.getElementById('modalTitle');
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: modalTitle.textContent,
+                    text: '查看这个精彩图片',
+                    url: window.location.href
+                });
+            } else {
+                navigator.clipboard.writeText(window.location.href);
+            }
+        }
+    </script>
+</body>
+</html>

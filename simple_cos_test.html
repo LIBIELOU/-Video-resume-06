@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>腾讯云COS简单测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <h1>腾讯云COS简单测试工具</h1>
+    
+    <div class="form-group">
+        <label for="secretId">SecretId:</label>
+        <input type="text" id="secretId" placeholder="请输入腾讯云SecretId">
+    </div>
+    
+    <div class="form-group">
+        <label for="secretKey">SecretKey:</label>
+        <input type="password" id="secretKey" placeholder="请输入腾讯云SecretKey">
+    </div>
+    
+    <div class="form-group">
+        <label for="bucket">存储桶名称:</label>
+        <input type="text" id="bucket" value="bi1563345360-1394813820">
+    </div>
+    
+    <div class="form-group">
+        <label for="region">地域:</label>
+        <select id="region">
+            <option value="ap-shanghai" selected>上海</option>
+            <option value="ap-beijing">北京</option>
+            <option value="ap-guangzhou">广州</option>
+            <option value="ap-chengdu">成都</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label for="testFile">测试文件:</label>
+        <input type="file" id="testFile" accept="image/*">
+    </div>
+    
+    <button onclick="testSimpleUpload()">简单上传测试</button>
+    <button onclick="testDirectUpload()">直接上传测试</button>
+    
+    <div id="result"></div>
+    
+    <!-- 引入CryptoJS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    
+    <script>
+        // 显示结果
+        function showResult(message, type = 'info') {
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = `result ${type}`;
+            resultDiv.innerHTML = message;
+        }
+        
+        // 获取配置
+        function getConfig() {
+            return {
+                SecretId: document.getElementById('secretId').value,
+                SecretKey: document.getElementById('secretKey').value,
+                Bucket: document.getElementById('bucket').value,
+                Region: document.getElementById('region').value
+            };
+        }
+        
+        // 简单上传测试（使用最基本的方式）
+        async function testSimpleUpload() {
+            const config = getConfig();
+            const fileInput = document.getElementById('testFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showResult('请先选择文件', 'error');
+                return;
+            }
+            
+            if (!config.SecretId || !config.SecretKey) {
+                showResult('请填写SecretId和SecretKey', 'error');
+                return;
+            }
+            
+            try {
+                showResult('正在测试简单上传...', 'info');
+                
+                // 生成文件名
+                const fileName = `test_${Date.now()}.${file.name.split('.').pop()}`;
+                const key = `uploads/${fileName}`;
+                
+                // 生成时间戳
+                const currentTime = Math.floor(Date.now() / 1000);
+                const expiredTime = currentTime + 3600;
+                
+                // 简单策略
+                const policy = {
+                    'expiration': new Date(expiredTime * 1000).toISOString(),
+                    'conditions': [
+                        { 'bucket': config.Bucket },
+                        { 'key': key }
+                    ]
+                };
+                
+                const policyBase64 = btoa(JSON.stringify(policy));
+                const signature = CryptoJS.HmacSHA1(policyBase64, config.SecretKey).toString();
+                
+                // 构建上传URL
+                const uploadUrl = `https://${config.Bucket}.cos.${config.Region}.myqcloud.com/`;
+                
+                // 创建FormData
+                const formData = new FormData();
+                formData.append('key', key);
+                formData.append('policy', policyBase64);
+                formData.append('signature', signature);
+                formData.append('file', file);
+                
+                // 发送请求
+                const response = await fetch(uploadUrl, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (response.status === 204 || response.status === 200) {
+                    const fileUrl = `https://${config.Bucket}.cos.${config.Region}.myqcloud.com/${key}`;
+                    showResult(`
+                        <h3>简单上传成功！</h3>
+                        <p><strong>文件URL:</strong> <a href="${fileUrl}" target="_blank">${fileUrl}</a></p>
+                        <p><strong>状态码:</strong> ${response.status}</p>
+                        <p style="color: green;">✓ 上传成功！</p>
+                    `, 'success');
+                } else {
+                    const errorText = await response.text();
+                    showResult(`
+                        <h3>简单上传失败</h3>
+                        <p><strong>状态码:</strong> ${response.status}</p>
+                        <p><strong>错误信息:</strong></p>
+                        <pre>${errorText}</pre>
+                        <p><strong>可能原因:</strong></p>
+                        <ul>
+                            <li>SecretId或SecretKey不正确</li>
+                            <li>存储桶权限设置不正确</li>
+                            <li>密钥没有上传权限</li>
+                            <li>存储桶不存在或地域不匹配</li>
+                        </ul>
+                    `, 'error');
+                }
+                
+            } catch (error) {
+                showResult(`
+                    <h3>上传出错</h3>
+                    <p><strong>错误:</strong> ${error.message}</p>
+                `, 'error');
+            }
+        }
+        
+        // 直接上传测试（使用腾讯云SDK方式）
+        async function testDirectUpload() {
+            const config = getConfig();
+            const fileInput = document.getElementById('testFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showResult('请先选择文件', 'error');
+                return;
+            }
+            
+            if (!config.SecretId || !config.SecretKey) {
+                showResult('请填写SecretId和SecretKey', 'error');
+                return;
+            }
+            
+            try {
+                showResult('正在测试直接上传...', 'info');
+                
+                // 使用腾讯云COS的PUT方式上传
+                const fileName = `direct_${Date.now()}.${file.name.split('.').pop()}`;
+                const key = `uploads/${fileName}`;
+                const uploadUrl = `https://${config.Bucket}.cos.${config.Region}.myqcloud.com/${key}`;
+                
+                // 生成签名
+                const currentTime = Math.floor(Date.now() / 1000);
+                const expiredTime = currentTime + 3600;
+                const keyTime = `${currentTime};${expiredTime}`;
+                
+                const signKey = CryptoJS.HmacSHA1(keyTime, config.SecretKey).toString();
+                const httpString = `PUT\n/${key}\n\nhost=${config.Bucket}.cos.${config.Region}.myqcloud.com\n`;
+                const stringToSign = CryptoJS.SHA256(httpString).toString();
+                const signature = CryptoJS.HmacSHA1(stringToSign, signKey).toString();
+                
+                const authorization = `q-sign-algorithm=sha1&q-ak=${config.SecretId}&q-sign-time=${keyTime}&q-key-time=${keyTime}&q-header-list=host&q-url-param-list=&q-signature=${signature}`;
+                
+                // 发送PUT请求
+                const response = await fetch(uploadUrl, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': authorization,
+                        'Host': `${config.Bucket}.cos.${config.Region}.myqcloud.com`,
+                        'Content-Type': file.type
+                    },
+                    body: file
+                });
+                
+                if (response.status === 200 || response.status === 204) {
+                    const fileUrl = `https://${config.Bucket}.cos.${config.Region}.myqcloud.com/${key}`;
+                    showResult(`
+                        <h3>直接上传成功！</h3>
+                        <p><strong>文件URL:</strong> <a href="${fileUrl}" target="_blank">${fileUrl}</a></p>
+                        <p><strong>状态码:</strong> ${response.status}</p>
+                        <p style="color: green;">✓ 上传成功！</p>
+                    `, 'success');
+                } else {
+                    const errorText = await response.text();
+                    showResult(`
+                        <h3>直接上传失败</h3>
+                        <p><strong>状态码:</strong> ${response.status}</p>
+                        <p><strong>错误信息:</strong></p>
+                        <pre>${errorText}</pre>
+                    `, 'error');
+                }
+                
+            } catch (error) {
+                showResult(`
+                    <h3>上传出错</h3>
+                    <p><strong>错误:</strong> ${error.message}</p>
+                `, 'error');
+            }
+        }
+    </script>
+</body>
+</html>

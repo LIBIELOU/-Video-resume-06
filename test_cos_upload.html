@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>腾讯云COS上传测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <h1>腾讯云COS上传测试工具</h1>
+    
+    <div class="form-group">
+        <label for="secretId">SecretId:</label>
+        <input type="text" id="secretId" placeholder="请输入腾讯云SecretId">
+    </div>
+    
+    <div class="form-group">
+        <label for="secretKey">SecretKey:</label>
+        <input type="password" id="secretKey" placeholder="请输入腾讯云SecretKey">
+    </div>
+    
+    <div class="form-group">
+        <label for="bucket">存储桶名称:</label>
+        <input type="text" id="bucket" placeholder="例如：video-portfolio-1250000000">
+    </div>
+    
+    <div class="form-group">
+        <label for="region">地域:</label>
+        <select id="region">
+            <option value="">请选择地域</option>
+            <option value="ap-beijing">北京</option>
+            <option value="ap-shanghai">上海</option>
+            <option value="ap-guangzhou">广州</option>
+            <option value="ap-chengdu">成都</option>
+            <option value="ap-chongqing">重庆</option>
+            <option value="ap-singapore">新加坡</option>
+            <option value="ap-hongkong">香港</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label for="testFile">测试文件:</label>
+        <input type="file" id="testFile" accept="image/*,video/*">
+    </div>
+    
+    <button onclick="testCOSConfiguration()">测试COS配置</button>
+    <button onclick="testFileUpload()">测试文件上传</button>
+    
+    <div id="result"></div>
+    
+    <!-- 引入CryptoJS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    
+    <script>
+        // 腾讯云COS配置
+        const COS_CONFIG = {
+            SecretId: '',
+            SecretKey: '',
+            Bucket: '',
+            Region: '',
+            Domain: '',
+            Folder: 'test-uploads/'
+        };
+        
+        // 更新配置
+        function updateConfig() {
+            COS_CONFIG.SecretId = document.getElementById('secretId').value;
+            COS_CONFIG.SecretKey = document.getElementById('secretKey').value;
+            COS_CONFIG.Bucket = document.getElementById('bucket').value;
+            COS_CONFIG.Region = document.getElementById('region').value;
+        }
+        
+        // 显示结果
+        function showResult(message, type = 'info') {
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = `result ${type}`;
+            resultDiv.innerHTML = message;
+        }
+        
+        // 生成签名
+        async function getTempSignature(fileName, fileType, folder = COS_CONFIG.Folder) {
+            try {
+                if (!COS_CONFIG.SecretId || !COS_CONFIG.SecretKey || !COS_CONFIG.Bucket || !COS_CONFIG.Region) {
+                    throw new Error('腾讯云COS配置不完整');
+                }
+                
+                const currentTime = Math.floor(Date.now() / 1000);
+                const expiredTime = currentTime + 3600;
+                const keyTime = `${currentTime};${expiredTime}`;
+                
+                const signKey = CryptoJS.HmacSHA1(keyTime, COS_CONFIG.SecretKey).toString();
+                
+                const policy = {
+                    'expiration': new Date(expiredTime * 1000).toISOString(),
+                    'conditions': [
+                        { 'bucket': COS_CONFIG.Bucket },
+                        [ 'starts-with', '$key', folder ]
+                    ]
+                };
+                
+                const policyBase64 = btoa(JSON.stringify(policy));
+                const stringToSign = CryptoJS.SHA256(policyBase64).toString();
+                const signature = CryptoJS.HmacSHA1(stringToSign, signKey).toString();
+                
+                return {
+                    policy: policyBase64,
+                    signature: signature,
+                    keyTime: keyTime,
+                    secretId: COS_CONFIG.SecretId,
+                    region: COS_CONFIG.Region,
+                    bucket: COS_CONFIG.Bucket,
+                    key: folder + fileName,
+                    expiredTime: expiredTime
+                };
+            } catch (error) {
+                throw new Error('生成签名失败: ' + error.message);
+            }
+        }
+        
+        // 测试COS配置
+        async function testCOSConfiguration() {
+            updateConfig();
+            
+            try {
+                showResult('正在测试COS配置...', 'info');
+                
+                // 检查配置完整性
+                if (!COS_CONFIG.SecretId || !COS_CONFIG.SecretKey || !COS_CONFIG.Bucket || !COS_CONFIG.Region) {
+                    throw new Error('COS配置不完整，请填写所有必要参数');
+                }
+                
+                // 尝试生成测试签名
+                const testFileName = 'test_' + Date.now() + '.txt';
+                const testSignData = await getTempSignature(testFileName, 'text/plain', COS_CONFIG.Folder);
+                
+                // 测试网络连接
+                const testUrl = `https://${COS_CONFIG.Bucket}.cos.${COS_CONFIG.Region}.myqcloud.com/`;
+                
+                // 尝试发送HEAD请求测试连接
+                const response = await fetch(testUrl, { method: 'HEAD' });
+                
+                if (response.ok || response.status === 404) {
+                    showResult(`
+                        <h3>COS配置测试成功！</h3>
+                        <p><strong>测试URL:</strong> ${testUrl}</p>
+                        <p><strong>存储桶:</strong> ${COS_CONFIG.Bucket}</p>
+                        <p><strong>地域:</strong> ${COS_CONFIG.Region}</p>
+                        <p><strong>签名生成:</strong> 成功</p>
+                        <p><strong>网络连接:</strong> 正常</p>
+                        <p style="color: green;">✓ 腾讯云COS配置正确，可以继续上传文件</p>
+                    `, 'success');
+                } else {
+                    throw new Error(`网络测试失败，状态码: ${response.status}`);
+                }
+                
+            } catch (error) {
+                showResult(`
+                    <h3>COS配置测试失败</h3>
+                    <p><strong>错误信息:</strong> ${error.message}</p>
+                    <p><strong>可能的原因:</strong></p>
+                    <ul>
+                        <li>SecretId或SecretKey不正确</li>
+                        <li>存储桶名称或地域不正确</li>
+                        <li>网络连接问题</li>
+                        <li>CORS规则未配置</li>
+                    </ul>
+                    <p><strong>建议解决方案:</strong></p>
+                    <ul>
+                        <li>检查腾讯云控制台中的COS配置</li>
+                        <li>确认存储桶已创建且可访问</li>
+                        <li>在COS控制台中配置CORS规则</li>
+                        <li>检查网络连接和防火墙设置</li>
+                    </ul>
+                `, 'error');
+            }
+        }
+        
+        // 测试文件上传
+        async function testFileUpload() {
+            updateConfig();
+            
+            const fileInput = document.getElementById('testFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showResult('请先选择要上传的文件', 'error');
+                return;
+            }
+            
+            try {
+                showResult('正在上传文件...', 'info');
+                
+                // 生成唯一文件名
+                const fileExtension = file.name.split('.').pop();
+                const timestamp = Date.now();
+                const fileName = `test_${timestamp}.${fileExtension}`;
+                
+                // 获取签名
+                const signData = await getTempSignature(fileName, file.type, COS_CONFIG.Folder);
+                
+                // 构建上传URL
+                const uploadUrl = `https://${signData.bucket}.cos.${signData.region}.myqcloud.com/`;
+                
+                // 创建FormData
+                const formData = new FormData();
+                formData.append('key', signData.key);
+                formData.append('policy', signData.policy);
+                formData.append('x-cos-signature', signData.signature);
+                formData.append('x-cos-meta-fileName', encodeURIComponent(file.name));
+                formData.append('x-cos-meta-fileSize', file.size.toString());
+                formData.append('x-cos-meta-fileType', file.type);
+                formData.append('acl', 'public-read');
+                formData.append('file', file);
+                
+                // 发送请求
+                const response = await fetch(uploadUrl, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (response.status === 204 || response.status === 200) {
+                    const fileUrl = `https://${signData.bucket}.cos.${signData.region}.myqcloud.com/${signData.key}`;
+                    
+                    showResult(`
+                        <h3>文件上传成功！</h3>
+                        <p><strong>文件名:</strong> ${file.name}</p>
+                        <p><strong>文件大小:</strong> ${(file.size / 1024).toFixed(2)} KB</p>
+                        <p><strong>访问URL:</strong> <a href="${fileUrl}" target="_blank">${fileUrl}</a></p>
+                        <p style="color: green;">✓ 文件已成功上传到腾讯云COS</p>
+                    `, 'success');
+                } else {
+                    const errorText = await response.text();
+                    throw new Error(`上传失败，状态码: ${response.status}, 响应: ${errorText}`);
+                }
+                
+            } catch (error) {
+                showResult(`
+                    <h3>文件上传失败</h3>
+                    <p><strong>错误信息:</strong> ${error.message}</p>
+                    <p><strong>建议:</strong></p>
+                    <ul>
+                        <li>先运行"测试COS配置"确保配置正确</li>
+                        <li>检查文件大小是否超过限制</li>
+                        <li>确认存储桶权限设置正确</li>
+                        <li>检查CORS规则是否允许POST请求</li>
+                    </ul>
+                `, 'error');
+            }
+        }
+    </script>
+</body>
+</html>

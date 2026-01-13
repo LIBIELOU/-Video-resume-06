@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIGC视频播放覆盖层测试</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            padding: 20px;
+            background: #0a0a0a;
+        }
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .test-title {
+            color: #fff;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .aigc-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        .portfolio-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s ease;
+            height: 300px;
+            position: relative;
+        }
+        .portfolio-item.large-item {
+            height: 640px;
+            grid-column: 1;
+            grid-row: 1 / span 2;
+        }
+        .portfolio-item:nth-child(2) {
+            grid-column: 2;
+            grid-row: 1;
+            height: 305px;
+        }
+        .portfolio-item:nth-child(3) {
+            grid-column: 2;
+            grid-row: 2;
+            height: 305px;
+        }
+        .item-image {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        .item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .highlight {
+            border: 2px solid #e50914;
+            box-shadow: 0 0 20px rgba(229, 9, 20, 0.5);
+        }
+        .test-info {
+            color: #fff;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+        .test-selector {
+            color: #7878c6;
+            font-family: monospace;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1 class="test-title">AIGC视频播放覆盖层测试</h1>
+        
+        <div class="test-info">
+            <p>测试目标：验证 <span class="test-selector">#aigcGrid > div:nth-child(2) > div > div.video-play-overlay</span> 中的播放图标是否正确显示</p>
+            <p>修复内容：重新设计视频播放图标，使用简单的白色三角形，移除了复杂的圆形背景</p>
+        </div>
+
+        <div class="aigc-grid" id="aigcGrid">
+            <div class="portfolio-item large-item">
+                <div class="item-image">
+                    <img src="https://picsum.photos/seed/test1/800/600.jpg" alt="测试大图">
+                    <video poster="https://picsum.photos/seed/test1/800/600.jpg" preload="metadata">
+                        <source src="https://sample-videos.com/video123/mp4/720/big_buck_bunny_720p_1mb.mp4" type="video/mp4">
+                        您的浏览器不支持 HTML5 视频播放。
+                    </video>
+                    <div class="video-play-overlay" data-video-url="https://sample-videos.com/video123/mp4/720/big_buck_bunny_720p_1mb.mp4" data-video-title="测试视频1">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="portfolio-item highlight">
+                <div class="item-image">
+                    <img src="https://picsum.photos/seed/test2/400/300.jpg" alt="测试小图1">
+                    <video poster="https://picsum.photos/seed/test2/400/300.jpg" preload="metadata">
+                        <source src="https://sample-videos.com/video123/mp4/720/big_buck_bunny_720p_1mb.mp4" type="video/mp4">
+                        您的浏览器不支持 HTML5 视频播放。
+                    </video>
+                    <div class="video-play-overlay" data-video-url="https://sample-videos.com/video123/mp4/720/big_buck_bunny_720p_1mb.mp4" data-video-title="测试视频2">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="portfolio-item">
+                <div class="item-image">
+                    <img src="https://picsum.photos/seed/test3/400/300.jpg" alt="测试小图2">
+                    <video poster="https://picsum.photos/seed/test3/400/300.jpg" preload="metadata">
+                        <source src="https://sample-videos.com/video123/mp4/720/big_buck_bunny_720p_1mb.mp4" type="video/mp4">
+                        您的浏览器不支持 HTML5 视频播放。
+                    </video>
+                    <div class="video-play-overlay" data-video-url="https://sample-videos.com/video123/mp4/720/big_buck_bunny_720p_1mb.mp4" data-video-title="测试视频3">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-info">
+            <h3>测试说明：</h3>
+            <ul>
+                <li>红色边框的元素是测试目标（第二个项目）</li>
+                <li>将鼠标悬停在红色边框的项目上</li>
+                <li>检查播放图标（白色三角形）是否居中显示</li>
+                <li>新设计使用简单的白色三角形，没有圆形背景</li>
+                <li>如果图标居中且大小合适，则修复成功</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // 添加测试日志
+        console.log('测试页面已加载');
+        console.log('测试目标元素：', document.querySelector("#aigcGrid > div:nth-child(2) > div > div.video-play-overlay"));
+        
+        // 监听悬停事件
+        const testElement = document.querySelector("#aigcGrid > div:nth-child(2) > div > div.video-play-overlay");
+        if (testElement) {
+            testElement.addEventListener('mouseenter', function() {
+                console.log('鼠标悬停在测试目标上');
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>优化后的图片模态框测试</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            padding: 20px;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            min-height: 100vh;
+        }
+        
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .test-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .test-header h1 {
+            color: #ffffff;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #7878c6 0%, #ff78c6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .test-header p {
+            color: #a5a5a5;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        
+        .test-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .test-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(120, 120, 198, 0.2);
+            border-color: rgba(120, 120, 198, 0.3);
+        }
+        
+        .test-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .test-item:hover img {
+            transform: scale(1.05);
+        }
+        
+        .test-item-content {
+            padding: 20px;
+        }
+        
+        .test-item-content h3 {
+            color: #ffffff;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .test-item-content p {
+            color: #a5a5a5;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        .test-button {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 8px 16px;
+            background: rgba(120, 120, 198, 0.2);
+            border: 1px solid rgba(120, 120, 198, 0.3);
+            border-radius: 20px;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .test-button:hover {
+            background: rgba(120, 120, 198, 0.3);
+            border-color: rgba(120, 120, 198, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .test-features {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .test-features h2 {
+            color: #ffffff;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+        
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            color: #a5a5a5;
+        }
+        
+        .feature-item i {
+            color: #7878c6;
+            font-size: 1.2rem;
+            margin-top: 3px;
+        }
+        
+        .feature-item-content h4 {
+            color: #ffffff;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+        
+        .feature-item-content p {
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="test-header">
+            <h1>优化后的图片模态框测试</h1>
+            <p>点击下方图片测试优化后的模态框效果，包括增强的视觉效果、动画和响应式设计</p>
+        </div>
+        
+        <div class="test-features">
+            <h2>优化特性</h2>
+            <div class="feature-list">
+                <div class="feature-item">
+                    <i class="fas fa-palette"></i>
+                    <div class="feature-item-content">
+                        <h4>增强视觉效果</h4>
+                        <p>多层渐变背景、玻璃态效果、动态光效</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-magic"></i>
+                    <div class="feature-item-content">
+                        <h4>流畅动画</h4>
+                        <p>改进的模态框动画、悬停效果、加载状态</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-mobile-alt"></i>
+                    <div class="feature-item-content">
+                        <h4>响应式设计</h4>
+                        <p>优化的移动端体验、多断点适配</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-hand-pointer"></i>
+                    <div class="feature-item-content">
+                        <h4>交互优化</h4>
+                        <p>改进的按钮反馈、键盘导航、触摸支持</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="test-grid">
+            <div class="test-item">
+                <img src="https://picsum.photos/seed/landscape1/600/400.jpg" 
+                     alt="风景作品" 
+                     onclick="openImageModal('https://picsum.photos/seed/landscape1/1200/800.jpg', '自然风景', '这是一张展示自然风光的摄影作品，通过AI技术生成的超现实主义风景图像。')">
+                <div class="test-item-content">
+                    <h3>自然风景</h3>
+                    <p>AI生成的超现实主义风景摄影作品，展现大自然的壮丽景色。</p>
+                    <button class="test-button" onclick="openImageModal('https://picsum.photos/seed/landscape1/1200/800.jpg', '自然风景', '这是一张展示自然风光的摄影作品，通过AI技术生成的超现实主义风景图像。')">查看大图</button>
+                </div>
+            </div>
+            
+            <div class="test-item">
+                <img src="https://picsum.photos/seed/portrait1/600/400.jpg" 
+                     alt="人物肖像" 
+                     onclick="openImageModal('https://picsum.photos/seed/portrait1/1200/800.jpg', '人物肖像', '这是一张通过AI技术创作的人物肖像作品，展现了独特的艺术风格。')">
+                <div class="test-item-content">
+                    <h3>人物肖像</h3>
+                    <p>AI创作的人物肖像作品，融合了现代艺术与古典美学。</p>
+                    <button class="test-button" onclick="openImageModal('https://picsum.photos/seed/portrait1/1200/800.jpg', '人物肖像', '这是一张通过AI技术创作的人物肖像作品，展现了独特的艺术风格。')">查看大图</button>
+                </div>
+            </div>
+            
+            <div class="test-item">
+                <img src="https://picsum.photos/seed/abstract1/600/400.jpg" 
+                     alt="抽象艺术" 
+                     onclick="openImageModal('https://picsum.photos/seed/abstract1/1200/800.jpg', '抽象艺术', '这是一张充满创意的抽象艺术作品，展现了AI在艺术创作中的无限可能。')">
+                <div class="test-item-content">
+                    <h3>抽象艺术</h3>
+                    <p>AI创作的抽象艺术作品，探索色彩与形状的无限组合。</p>
+                    <button class="test-button" onclick="openImageModal('https://picsum.photos/seed/abstract1/1200/800.jpg', '抽象艺术', '这是一张充满创意的抽象艺术作品，展现了AI在艺术创作中的无限可能。')">查看大图</button>
+                </div>
+            </div>
+            
+            <div class="test-item">
+                <img src="https://picsum.photos/seed/cityscape1/600/400.jpg" 
+                     alt="城市景观" 
+                     onclick="openImageModal('https://picsum.photos/seed/cityscape1/1200/800.jpg', '城市景观', '这是一张展示未来城市景观的AI作品，融合了科技与建筑的完美结合。')">
+                <div class="test-item-content">
+                    <h3>城市景观</h3>
+                    <p>AI生成的未来城市景观，展现科技与建筑的完美融合。</p>
+                    <button class="test-button" onclick="openImageModal('https://picsum.photos/seed/cityscape1/1200/800.jpg', '城市景观', '这是一张展示未来城市景观的AI作品，融合了科技与建筑的完美结合。')">查看大图</button>
+                </div>
+            </div>
+            
+            <div class="test-item">
+                <img src="https://picsum.photos/seed/animal1/600/400.jpg" 
+                     alt="动物世界" 
+                     onclick="openImageModal('https://picsum.photos/seed/animal1/1200/800.jpg', '动物世界', '这是一张展现动物世界的AI摄影作品，捕捉了动物的生动瞬间。')">
+                <div class="test-item-content">
+                    <h3>动物世界</h3>
+                    <p>AI创作的动物摄影作品，展现野生动物的生动瞬间。</p>
+                    <button class="test-button" onclick="openImageModal('https://picsum.photos/seed/animal1/1200/800.jpg', '动物世界', '这是一张展现动物世界的AI摄影作品，捕捉了动物的生动瞬间。')">查看大图</button>
+                </div>
+            </div>
+            
+            <div class="test-item">
+                <img src="https://picsum.photos/seed/tech1/600/400.jpg" 
+                     alt="科技艺术" 
+                     onclick="openImageModal('https://picsum.photos/seed/tech1/1200/800.jpg', '科技艺术', '这是一张融合科技与艺术的AI作品，展现了数字时代的创新美学。')">
+                <div class="test-item-content">
+                    <h3>科技艺术</h3>
+                    <p>AI创作的科技艺术作品，展现数字时代的创新美学。</p>
+                    <button class="test-button" onclick="openImageModal('https://picsum.photos/seed/tech1/1200/800.jpg', '科技艺术', '这是一张融合科技与艺术的AI作品，展现了数字时代的创新美学。')">查看大图</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // 确保页面加载完成后再添加事件监听器
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('图片模态框测试页面已加载');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>腾讯云COS密钥权限检查</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #f9f9f9;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            white-space: pre-wrap;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .check-item {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+        }
+        .check-icon {
+            font-size: 20px;
+            margin-right: 10px;
+            width: 24px;
+        }
+        .loading {
+            color: #007bff;
+            font-style: italic;
+        }
+        .permission-list {
+            background: white;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .permission-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .permission-item:last-child {
+            border-bottom: none;
+        }
+        .code-block {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: monospace;
+            overflow-x: auto;
+        }
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+        .tab {
+            padding: 10px 20px;
+            background: #f1f1f1;
+            border: 1px solid #ddd;
+            border-bottom: none;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        .tab.active {
+            background: white;
+            border-bottom: 1px solid white;
+            margin-bottom: -1px;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <h1>腾讯云COS密钥权限检查工具</h1>
+    
+    <div class="section">
+        <h2>密钥配置</h2>
+        <div class="form-group">
+            <label for="secretId">SecretId:</label>
+            <input type="text" id="secretId" placeholder="请输入腾讯云SecretId">
+        </div>
+        
+        <div class="form-group">
+            <label for="secretKey">SecretKey:</label>
+            <input type="password" id="secretKey" placeholder="请输入腾讯云SecretKey">
+        </div>
+        
+        <div class="form-group">
+            <label for="bucket">存储桶名称:</label>
+            <input type="text" id="bucket" value="bi1563345360-1394813820">
+        </div>
+        
+        <div class="form-group">
+            <label for="region">地域:</label>
+            <select id="region">
+                <option value="ap-shanghai" selected>上海</option>
+                <option value="ap-beijing">北京</option>
+                <option value="ap-guangzhou">广州</option>
+                <option value="ap-chengdu">成都</option>
+                <option value="ap-chongqing">重庆</option>
+                <option value="ap-singapore">新加坡</option>
+                <option value="ap-hongkong">香港</option>
+            </select>
+        </div>
+        
+        <button onclick="startPermissionCheck()">开始权限检查</button>
+        <button onclick="testBasicAccess()">基础连接测试</button>
+    </div>
+    
+    <div class="tabs">
+        <div class="tab active" onclick="showTab('basic')">基础检查</div>
+        <div class="tab" onclick="showTab('permissions')">权限详情</div>
+        <div class="tab" onclick="showTab('troubleshooting')">故障排除</div>
+    </div>
+    
+    <div id="basic" class="tab-content active">
+        <div class="section">
+            <h2>基础权限检查</h2>
+            <div id="basicCheckResult">
+                <p>点击"开始权限检查"进行基础权限验证</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="permissions" class="tab-content">
+        <div class="section">
+            <h2>必要权限列表</h2>
+            <div class="permission-list">
+                <div class="permission-item">
+                    <strong>cos:PutObject</strong> - 上传文件权限
+                    <p><em>允许在存储桶中创建或覆盖文件</em></p>
+                </div>
+                <div class="permission-item">
+                    <strong>cos:GetObject</strong> - 下载文件权限
+                    <p><em>允许从存储桶中读取文件</em></p>
+                </div>
+                <div class="permission-item">
+                    <strong>cos:HeadObject</strong> - 获取文件元数据权限
+                    <p><em>允许获取文件大小、类型等元信息</em></p>
+                </div>
+                <div class="permission-item">
+                    <strong>cos:ListBucket</strong> - 列出存储桶内容权限
+                    <p><em>允许列出存储桶中的文件（可选）</em></p>
+                </div>
+            </div>
+            
+            <h3>权限检查结果</h3>
+            <div id="permissionCheckResult">
+                <p>权限检查结果将在这里显示</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="troubleshooting" class="tab-content">
+        <div class="section">
+            <h2>常见权限问题及解决方案</h2>
+            
+            <h3>403 AccessDenied 错误</h3>
+            <div class="code-block">
+错误代码: 403 AccessDenied
+可能原因:
+1. 密钥没有 cos:PutObject 权限
+2. 存储桶权限设置不正确
+3. 密钥已过期或被禁用
+4. 存储桶地域与配置不匹配
+
+解决方案:
+1. 检查CAM策略是否包含 cos:PutObject 权限
+2. 确认存储桶访问权限为"公有读私有写"
+3. 验证密钥是否有效且未过期
+4. 确认地域代码正确
+            </div>
+            
+            <h3>403 SignatureDoesNotMatch 错误</h3>
+            <div class="code-block">
+错误代码: 403 SignatureDoesNotMatch
+可能原因:
+1. SecretKey 不正确
+2. 签名算法错误
+3. 请求时间与服务器时间不同步
+
+解决方案:
+1. 重新检查并输入正确的 SecretKey
+2. 使用官方推荐的签名算法
+3. 检查系统时间是否准确
+            </div>
+            
+            <h3>权限配置示例</h3>
+            <div class="code-block">
+推荐的最小权限策略:
+
+{
+  "version": "2.0",
+  "statement": [
+    {
+      "effect": "allow",
+      "action": [
+        "cos:PutObject",
+        "cos:GetObject",
+        "cos:HeadObject"
+      ],
+      "resource": [
+        "qcs::cos:ap-shanghai:uid/1250000000:bucketname/bucket-1250000000/*"
+      ]
+    }
+  ]
+}
+            </div>
+        </div>
+    </div>
+    
+    <div id="result"></div>
+    
+    <!-- 引入CryptoJS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    
+    <script>
+        // 显示结果
+        function showResult(message, type = 'info', containerId = 'result') {
+            const resultDiv = document.getElementById(containerId);
+            resultDiv.className = `result ${type}`;
+            resultDiv.innerHTML = message;
+        }
+        
+        // 获取配置
+        function getConfig() {
+            return {
+                SecretId: document.getElementById('secretId').value,
+                SecretKey: document.getElementById('secretKey').value,
+                Bucket: document.getElementById('bucket').value,
+                Region: document.getElementById('region').value
+            };
+        }
+        
+        // 切换标签页
+        function showTab(tabName) {
+            // 隐藏所有标签页内容
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            // 移除所有标签页的active类
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // 显示选中的标签页内容
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // 基础连接测试
+        async function testBasicAccess() {
+            const config = getConfig();
+            
+            if (!config.SecretId || !config.SecretKey) {
+                showResult('请填写SecretId和SecretKey', 'error', 'basicCheckResult');
+                return;
+            }
+            
+            showResult('<div class="loading">正在测试基础连接...</div>', 'info', 'basicCheckResult');
+            
+            try {
+                // 测试存储桶是否存在
+                const bucketUrl = `https://${config.Bucket}.cos.${config.Region}.myqcloud.com/`;
+                const response = await fetch(bucketUrl, { method: 'HEAD' });
+                
+                let resultHTML = '<h3>基础连接测试结果</h3>';
+                
+                if (response.status === 200 || response.status === 403) {
+                    resultHTML += '<div class="check-item"><span class="check-icon">✅</span>存储桶存在且可访问</div>';
+                } else if (response.status === 404) {
+                    resultHTML += '<div class="check-item"><span class="check-icon">❌</span>存储桶不存在或地域不匹配</div>';
+                } else {
+                    resultHTML += `<div class="check-item"><span class="check-icon">⚠️</span>存储桶访问异常 (状态码: ${response.status})</div>`;
+                }
+                
+                // 检查配置完整性
+                resultHTML += '<h4>配置检查:</h4>';
+                if (config.SecretId) {
+                    resultHTML += '<div class="check-item"><span class="check-icon">✅</span>SecretId已配置</div>';
+                } else {
+                    resultHTML += '<div class="check-item"><span class="check-icon">❌</span>SecretId未配置</div>';
+                }
+                
+                if (config.SecretKey) {
+                    resultHTML += '<div class="check-item"><span class="check-icon">✅</span>SecretKey已配置</div>';
+                } else {
+                    resultHTML += '<div class="check-item"><span class="check-icon">❌</span>SecretKey未配置</div>';
+                }
+                
+                if (config.Bucket) {
+                    resultHTML += '<div class="check-item"><span class="check-icon">✅</span>存储桶名称已配置</div>';
+                } else {
+                    resultHTML += '<div class="check-item"><span class="check-icon">❌</span>存储桶名称未配置</div>';
+                }
+                
+                if (config.Region) {
+                    resultHTML += '<div class="check-item"><span class="check-icon">✅</span>地域已配置</div>';
+                } else {
+                    resultHTML += '<div class="check-item"><span class="check-icon">❌</span>地域未配置</div>';
+                }
+                
+                showResult(resultHTML, 'info', 'basicCheckResult');
+                
+            } catch (error) {
+                showResult(`
+                    <h3>基础连接测试失败</h3>
+                    <p><strong>错误:</strong> ${error.message}</p>
+                    <p><strong>可能原因:</strong></p>
+                    <ul>
+                        <li>网络连接问题</li>
+                        <li>存储桶名称或地域不正确</li>
+                        <li>CORS配置阻止了请求</li>
+                    </ul>
+                `, 'error', 'basicCheckResult');
+            }
+        }
+        
+        // 开始权限检查
+        async function startPermissionCheck() {
+            const config = getConfig();
+            
+            if (!config.SecretId || !config.SecretKey) {
+                showResult('请填写SecretId和SecretKey', 'error', 'basicCheckResult');
+                return;
+            }
+            
+            showResult('<div class="loading">正在进行权限检查，请稍候...</div>', 'info', 'basicCheckResult');
+            showResult('<div class="loading">权限检查中...</div>', 'info', 'permissionCheckResult');
+            
+            // 检查各种权限
+            await checkPutObjectPermission(config);
+            await checkGetObjectPermission(config);
+            await checkHeadObjectPermission(config);
+            await checkListBucketPermission(config);
+        }
+        
+        // 检查PutObject权限
+        async function checkPutObjectPermission(config) {
+            try {
+                const testKey = `permission-test/${Date.now()}.txt`;
+                const testContent = 'Permission test for PutObject';
+                const uploadUrl = `https://${config.Bucket}.cos.${config.Region}.myqcloud.com/${testKey}`;
+                
+                // 生成签名
+                const currentTime = Math.floor(Date.now() / 1000);
+                const expiredTime = currentTime + 3600;
+                const keyTime = `${currentTime};${expiredTime}`;
+                
+                const signKey = CryptoJS.HmacSHA1(keyTime, config.SecretKey).toString();
+                const httpString = `PUT\n/${testKey}\n\nhost=${config.Bucket}.cos.${config.Region}.myqcloud.com\n`;
+                const stringToSign = CryptoJS.SHA256(httpString).toString();
+                const signature = CryptoJS.HmacSHA1(stringToSign, signKey).toString();
+                
+                const authorization = `q-sign-algorithm=sha1&q-ak=${config.SecretId}&q-sign-time=${keyTime}&q-key-time=${keyTime}&q-header-list=host&q-url-param-list=&q-signature=${signature}`;
+                
+                const response = await fetch(uploadUrl, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': authorization,
+                        'Host': `${config.Bucket}.cos.${config.Region}.myqcloud.com`,
+                        'Content-Type': 'text/plain'
+                    },
+                    body: testContent
+                });
+                
+                let permissionResult = document.getElementById('permissionCheckResult').innerHTML;
+                
+                if (response.status === 200 || response.status === 204) {
+                    permissionResult += '<div class="check-item"><span class="check-icon">✅</span><strong>cos:PutObject</strong> - 有权限</div>';
+                    
+                    // 清理测试文件
+                    await cleanupTestFile(config, testKey);
+                } else {
+                    const errorText = await response.text();
+                    permissionResult += `<div class="check-item"><span class="check-icon">❌</span><strong>cos:PutObject</strong> - 无权限<br><small>错误: ${errorText}</small></div>`;
+                }
+                
+                document.getElementById('permissionCheckResult').innerHTML = permissionResult;
+                
+            } catch (error) {
+                let permissionResult = document.getElementById('permissionCheckResult').innerHTML;
+                permissionResult += `<div class="check-item"><span class="check-icon">❌</span><strong>cos:PutObject</strong> - 检查失败<br><small>错误: ${error.message}</small></div>`;
+                document.getElementById('permissionCheckResult').innerHTML = permissionResult;
+            }
+        }
+        
+        // 检查GetObject权限
+        async function checkGetObjectPermission(config) {
+            try {
+                const testKey = `permission-test/${Date.now()}.txt`;
+                const testContent = 'Permission test for GetObject';
+                
+                // 先上传一个测试文件
+                await uploadTestFile(config, testKey, testContent);
+                
+                // 尝试获取文件
+                const getUrl = `https://${config.Bucket}.cos.${config.Region}.myqcloud.com/${testKey}`;
+                const response = await fetch(getUrl, { method: 'GET' });
+                
+                let permissionResult = document.getElementById('permissionCheckResult').innerHTML;
+                
+                if (response.status === 200) {
+                    permissionResult += '<div class="check-item"><span class="check-icon">✅</span><strong>cos:GetObject</strong> - 有权限</div>';
+                } else {
+                    permissionResult += '<div class="check-item"><span class="check-icon">❌</span><strong>cos:GetObject</strong> - 无权限</div>';
+                }
+                
+                document.getElementById('permissionCheckResult').innerHTML = permissionResult;
+                
+                // 清理测试文件
+                await cleanupTestFile(config, testKey);
+                
+            } catch (error) {
+                let permissionResult = document.getElementById('permissionCheckResult').innerHTML;
+                permissionResult += `<div class="check-item"><span class="check-icon">❌</span><strong>cos:GetObject</strong> - 检查失败<br><small>错误: ${error.message}</small></div>`;
+                document.getElementById('permissionCheckResult').innerHTML = permissionResult;
+            }
+        }
+        
+        // 检查HeadObject权限
+        async function checkHeadObjectPermission(config) {
+            try {
+                const testKey = `permission-test/${Date.now()}.txt`;
+                const testContent = 'Permission test for HeadObject';
+                
+                // 先上传一个测试文件
+                await uploadTestFile(config, testKey, testContent);
+                
+                // 尝试获取文件头信息
+                const headUrl = `https://${config.Bucket}.cos.${config.Region}.myqcloud.com/${testKey}`;
+                const response = await fetch(headUrl, { method: 'HEAD' });
+                
+                let permissionResult = document.getElementById('permissionCheckResult').innerHTML;
+                
+                if (response.status === 200) {
+                    permissionResult += '<div class="check-item"><span class="check-icon">✅</span><strong>cos:HeadObject</strong> - 有权限</div>';
+                } else {
+                    permissionResult += '<div class="check-item"><span class="check-icon">❌</span><strong>cos:HeadObject</strong> - 无权限</div>';
+                }
+                
+                document.getElementById('permissionCheckResult').innerHTML = permissionResult;
+                
+                // 清理测试文件
+                await cleanupTestFile(config, testKey);
+                
+            } catch (error) {
+                let permissionResult = document.getElementById('permissionCheckResult').innerHTML;
+                permissionResult += `<div class="check-item"><span class="check-icon">❌</span><strong>cos:HeadObject</strong> - 检查失败<br><small>错误: ${error.message}</small></div>`;
+                document.getElementById('permissionCheckResult').innerHTML = permissionResult;
+            }
+        }
+        
+        // 检查ListBucket权限
+        async function checkListBucketPermission(config) {
+            try {
+                const listUrl = `https://${config.Bucket}.cos.${config.Region}.myqcloud.com/`;
+                
+                // 生成签名
+                const currentTime = Math.floor(Date.now() / 1000);
+                const expiredTime = currentTime + 3600;
+                const keyTime = `${currentTime};${expiredTime}`;
+                
+                const signKey = CryptoJS.HmacSHA1(keyTime, config.SecretKey).toString();
+                const httpString = `GET\n/\n\nhost=${config.Bucket}.cos.${config.Region}.myqcloud.com\n`;
+                const stringToSign = CryptoJS.SHA256(httpString).toString();
+                const signature = CryptoJS.HmacSHA1(stringToSign, signKey).toString();
+                
+                const authorization = `q-sign-algorithm=sha1&q-ak=${config.SecretId}&q-sign-time=${keyTime}&q-key-time=${keyTime}&q-header-list=host&q-url-param-list=&q-signature=${signature}`;
+                
+                const response = await fetch(listUrl, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': authorization,
+                        'Host': `${config.Bucket}.cos.${config.Region}.myqcloud.com`
+                    }
+                });
+                
+                let permissionResult = document.getElementById('permissionCheckResult').innerHTML;
+                
+                if (response.status === 200) {
+                    permissionResult += '<div class="check-item"><span class="check-icon">✅</span><strong>cos:ListBucket</strong> - 有权限</div>';
+                } else {
+                    permissionResult += '<div class="check-item"><span class="check-icon">❌</span><strong>cos:ListBucket</strong> - 无权限</div>';
+                }
+                
+                document.getElementById('permissionCheckResult').innerHTML = permissionResult;
+                
+            } catch (error) {
+                let permissionResult = document.getElementById('permissionCheckResult').innerHTML;
+                permissionResult += `<div class="check-item"><span class="check-icon">❌</span><strong>cos:ListBucket</strong> - 检查失败<br><small>错误: ${error.message}</small></div>`;
+                document.getElementById('permissionCheckResult').innerHTML = permissionResult;
+            }
+        }
+        
+        // 上传测试文件
+        async function uploadTestFile(config, key, content) {
+            const uploadUrl = `https://${config.Bucket}.cos.${config.Region}.myqcloud.com/${key}`;
+            
+            const currentTime = Math.floor(Date.now() / 1000);
+            const expiredTime = currentTime + 3600;
+            const keyTime = `${currentTime};${expiredTime}`;
+            
+            const signKey = CryptoJS.HmacSHA1(keyTime, config.SecretKey).toString();
+            const httpString = `PUT\n/${key}\n\nhost=${config.Bucket}.cos.${config.Region}.myqcloud.com\n`;
+            const stringToSign = CryptoJS.SHA256(httpString).toString();
+            const signature = CryptoJS.HmacSHA1(stringToSign, signKey).toString();
+            
+            const authorization = `q-sign-algorithm=sha1&q-ak=${config.SecretId}&q-sign-time=${keyTime}&q-key-time=${keyTime}&q-header-list=host&q-url-param-list=&q-signature=${signature}`;
+            
+            await fetch(uploadUrl, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': authorization,
+                    'Host': `${config.Bucket}.cos.${config.Region}.myqcloud.com`,
+                    'Content-Type': 'text/plain'
+                },
+                body: content
+            });
+        }
+        
+        // 清理测试文件
+        async function cleanupTestFile(config, key) {
+            try {
+                const deleteUrl = `https://${config.Bucket}.cos.${config.Region}.myqcloud.com/${key}`;
+                
+                const currentTime = Math.floor(Date.now() / 1000);
+                const expiredTime = currentTime + 3600;
+                const keyTime = `${currentTime};${expiredTime}`;
+                
+                const signKey = CryptoJS.HmacSHA1(keyTime, config.SecretKey).toString();
+                const httpString = `DELETE\n/${key}\n\nhost=${config.Bucket}.cos.${config.Region}.myqcloud.com\n`;
+                const stringToSign = CryptoJS.SHA256(httpString).toString();
+                const signature = CryptoJS.HmacSHA1(stringToSign, signKey).toString();
+                
+                const authorization = `q-sign-algorithm=sha1&q-ak=${config.SecretId}&q-sign-time=${keyTime}&q-key-time=${keyTime}&q-header-list=host&q-url-param-list=&q-signature=${signature}`;
+                
+                await fetch(deleteUrl, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': authorization,
+                        'Host': `${config.Bucket}.cos.${config.Region}.myqcloud.com`
+                    }
+                });
+            } catch (error) {
+                console.log('清理测试文件失败:', error);
+            }
+        }
+    </script>
+</body>
+</html>

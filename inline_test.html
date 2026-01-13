@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>播放按钮内联测试</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            padding: 20px;
+            background: #222;
+            font-family: Arial, sans-serif;
+        }
+        
+        .test-container {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #555;
+        }
+        
+        .test-title {
+            color: #fff;
+            margin-bottom: 15px;
+        }
+        
+        .video-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            width: 400px;
+        }
+        
+        .video-thumbnail {
+            position: relative;
+            width: 100%;
+            height: 225px;
+            overflow: hidden;
+        }
+        
+        .video-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .video-item:hover .video-thumbnail img {
+            transform: scale(1.05);
+        }
+        
+        .play-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            min-width: 80px;
+            min-height: 80px;
+            max-width: 80px;
+            max-height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.85) 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                0 4px 16px rgba(0, 0, 0, 0.2),
+                0 2px 8px rgba(0, 0, 0, 0.1),
+                inset 0 2px 0 rgba(255, 255, 255, 0.6),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.4);
+            flex-shrink: 0;
+        }
+        
+        .play-overlay i {
+            font-size: 0;
+        }
+        
+        .play-overlay::before {
+            content: '';
+            position: relative;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 14px 0 14px 22px;
+            border-color: transparent transparent transparent #e50914;
+            filter: drop-shadow(0 2px 4px rgba(229, 9, 20, 0.3));
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .play-overlay::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, transparent 60%);
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .video-item:hover .play-overlay {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        
+        .video-item:hover .play-overlay::before {
+            border-width: 16px 0 16px 26px;
+            filter: drop-shadow(0 3px 6px rgba(229, 9, 20, 0.4));
+        }
+        
+        .video-item:hover .play-overlay::after {
+            opacity: 1;
+        }
+        
+        .video-item h4 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin: 15px 15px 5px;
+        }
+        
+        .video-item p {
+            font-size: 0.9rem;
+            color: #a5a5a5;
+            margin: 0 15px 15px;
+        }
+    </style>
+</head>
+<body>
+    <h1 style="color: #fff; text-align: center;">播放按钮内联CSS测试</h1>
+    
+    <div class="test-container">
+        <h2 class="test-title">商业广告视频播放按钮测试</h2>
+        <div class="video-item">
+            <div class="video-thumbnail">
+                <img src="https://picsum.photos/seed/video2/400/225.jpg" alt="视频缩略图">
+                <div class="play-overlay">
+                    <i class="fas fa-play"></i>
+                </div>
+            </div>
+            <h4>商业广告</h4>
+            <p>品牌创意视频制作</p>
+        </div>
+    </div>
+    
+    <div class="test-container">
+        <h2 class="test-title">调试信息</h2>
+        <div style="color: #fff; font-family: monospace;">
+            <p>测试步骤：</p>
+            <ol>
+                <li>将鼠标悬停在上方的商业广告视频上</li>
+                <li>检查播放按钮是否出现在视频中央</li>
+                <li>红色三角形图标应该在白色圆形背景中央</li>
+                <li>如果图标仍然在左上角，说明CSS定位有问题</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('内联CSS测试页面加载完成');
+            
+            const playOverlay = document.querySelector('.play-overlay');
+            if (playOverlay) {
+                console.log('找到播放按钮元素');
+                
+                // 获取计算样式
+                const computedStyle = window.getComputedStyle(playOverlay);
+                console.log('播放按钮容器样式:', {
+                    display: computedStyle.display,
+                    justifyContent: computedStyle.justifyContent,
+                    alignItems: computedStyle.alignItems,
+                    position: computedStyle.position,
+                    top: computedStyle.top,
+                    left: computedStyle.left,
+                    transform: computedStyle.transform
+                });
+                
+                // 获取伪元素样式
+                const beforeStyle = window.getComputedStyle(playOverlay, '::before');
+                console.log('三角形图标样式:', {
+                    position: beforeStyle.position,
+                    width: beforeStyle.width,
+                    height: beforeStyle.height,
+                    borderWidth: beforeStyle.borderWidth,
+                    borderColor: beforeStyle.borderColor,
+                    transform: beforeStyle.transform
+                });
+            }
+        });
+    </script>
+</body>
+</html>

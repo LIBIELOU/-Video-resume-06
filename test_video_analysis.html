@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视频缩略图和内容分析测试</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="video-thumbnail-selector.css">
+    <link rel="stylesheet" href="video-content-analyzer.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+        .test-section h2 {
+            margin-top: 0;
+            color: #555;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #666;
+        }
+        input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s ease;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        .result-section {
+            margin-top: 20px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+        }
+        .result-section h3 {
+            margin-top: 0;
+            color: #555;
+        }
+        .thumbnail-preview {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        .thumbnail-preview img {
+            width: 120px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 2px solid #ddd;
+        }
+        .analysis-summary {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+        .analysis-summary p {
+            margin: 5px 0;
+            color: #666;
+        }
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .tag {
+            background: #e9ecef;
+            color: #495057;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+        .color-swatch {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            margin-right: 5px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>视频缩略图和内容分析测试</h1>
+        
+        <div class="test-section">
+            <h2>上传视频进行测试</h2>
+            <div class="form-group">
+                <label for="videoFile">选择视频文件:</label>
+                <input type="file" id="videoFile" accept="video/*">
+            </div>
+            <button id="testThumbnailBtn" onclick="testThumbnailGeneration()">
+                <i class="fas fa-image"></i> 测试缩略图生成
+            </button>
+            <button id="testAnalysisBtn" onclick="testContentAnalysis()">
+                <i class="fas fa-search"></i> 测试内容分析
+            </button>
+            <button id="testFullBtn" onclick="testFullProcess()">
+                <i class="fas fa-magic"></i> 完整流程测试
+            </button>
+        </div>
+        
+        <div id="thumbnailResults" class="result-section" style="display: none;">
+            <h3>缩略图生成结果</h3>
+            <div id="thumbnailPreview" class="thumbnail-preview"></div>
+        </div>
+        
+        <div id="analysisResults" class="result-section" style="display: none;">
+            <h3>内容分析结果</h3>
+            <div id="analysisSummary" class="analysis-summary"></div>
+        </div>
+    </div>
+
+    <!-- 引入脚本 -->
+    <script src="video-thumbnail-generator.js"></script>
+    <script src="video-content-analyzer.js"></script>
+    
+    <script>
+        let currentVideoFile = null;
+        
+        // 文件选择事件
+        document.getElementById('videoFile').addEventListener('change', function(e) {
+            currentVideoFile = e.target.files[0];
+            if (currentVideoFile) {
+                console.log('已选择视频:', currentVideoFile.name, '大小:', formatFileSize(currentVideoFile.size));
+            }
+        });
+        
+        // 测试缩略图生成
+        async function testThumbnailGeneration() {
+            if (!currentVideoFile) {
+                alert('请先选择视频文件');
+                return;
+            }
+            
+            const btn = document.getElementById('testThumbnailBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 生成中...';
+            
+            try {
+                const thumbnails = await window.videoThumbnailGenerator.generateThumbnails(currentVideoFile, {
+                    count: 6,
+                    width: 240,
+                    height: 135
+                });
+                
+                // 显示缩略图
+                const preview = document.getElementById('thumbnailPreview');
+                preview.innerHTML = thumbnails.map((thumb, index) => `
+                    <div>
+                        <img src="${thumb.url}" alt="缩略图 ${index + 1}" title="时间: ${thumb.timeString}">
+                        <p style="font-size: 0.8rem; margin: 5px 0 0 0; text-align: center;">${thumb.timeString}</p>
+                    </div>
+                `).join('');
+                
+                document.getElementById('thumbnailResults').style.display = 'block';
+                
+            } catch (error) {
+                console.error('缩略图生成失败:', error);
+                alert('缩略图生成失败: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-image"></i> 测试缩略图生成';
+            }
+        }
+        
+        // 测试内容分析
+        async function testContentAnalysis() {
+            if (!currentVideoFile) {
+                alert('请先选择视频文件');
+                return;
+            }
+            
+            const btn = document.getElementById('testAnalysisBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 分析中...';
+            
+            try {
+                const analysis = await window.videoContentAnalyzer.analyzeVideoContent(currentVideoFile, {
+                    sampleCount: 8,
+                    analyzeColors: true,
+                    analyzeBrightness: true,
+                    detectMotion: true
+                });
+                
+                // 显示分析结果
+                const summary = document.getElementById('analysisSummary');
+                summary.innerHTML = `
+                    <p><strong>视频时长:</strong> ${window.videoContentAnalyzer.formatTime(analysis.duration)}</p>
+                    <p><strong>场景数量:</strong> ${analysis.contentSummary.sceneCount}</p>
+                    <p><strong>视觉风格:</strong> ${analysis.contentSummary.visualStyle}</p>
+                    <p><strong>内容复杂度:</strong> ${analysis.contentSummary.contentComplexity}</p>
+                    <p><strong>推荐分类:</strong> ${analysis.contentSummary.recommendedCategory}</p>
+                    <p><strong>主要颜色:</strong> ${analysis.colorAnalysis.dominantColors.map(color => 
+                        `<span class="color-swatch" style="background-color: ${color.hex}"></span>${color.hex}`
+                    ).join(', ')}</p>
+                    <p><strong>推荐标签:</strong></p>
+                    <div class="tags">
+                        ${analysis.suggestedTags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                    </div>
+                    <p><strong>关键帧推荐:</strong></p>
+                    <ul>
+                        ${analysis.keyFrames.map(frame => 
+                            `<li>${window.videoContentAnalyzer.formatTime(frame.time)} - ${frame.reason} (评分: ${frame.score.toFixed(2)})</li>`
+                        ).join('')}
+                    </ul>
+                `;
+                
+                document.getElementById('analysisResults').style.display = 'block';
+                
+            } catch (error) {
+                console.error('内容分析失败:', error);
+                alert('内容分析失败: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-search"></i> 测试内容分析';
+            }
+        }
+        
+        // 完整流程测试
+        async function testFullProcess() {
+            if (!currentVideoFile) {
+                alert('请先选择视频文件');
+                return;
+            }
+            
+            const btn = document.getElementById('testFullBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 处理中...';
+            
+            try {
+                // 1. 内容分析
+                console.log('开始内容分析...');
+                const analysis = await window.videoContentAnalyzer.analyzeVideoContent(currentVideoFile);
+                
+                // 2. 生成缩略图
+                console.log('开始生成缩略图...');
+                const thumbnails = await window.videoThumbnailGenerator.generateThumbnails(currentVideoFile);
+                
+                // 3. 显示结果
+                // 缩略图结果
+                const preview = document.getElementById('thumbnailPreview');
+                preview.innerHTML = thumbnails.map((thumb, index) => `
+                    <div>
+                        <img src="${thumb.url}" alt="缩略图 ${index + 1}" title="时间: ${thumb.timeString}">
+                        <p style="font-size: 0.8rem; margin: 5px 0 0 0; text-align: center;">${thumb.timeString}</p>
+                    </div>
+                `).join('');
+                
+                // 分析结果
+                const summary = document.getElementById('analysisSummary');
+                summary.innerHTML = `
+                    <p><strong>视频时长:</strong> ${window.videoContentAnalyzer.formatTime(analysis.duration)}</p>
+                    <p><strong>场景数量:</strong> ${analysis.contentSummary.sceneCount}</p>
+                    <p><strong>视觉风格:</strong> ${analysis.contentSummary.visualStyle}</p>
+                    <p><strong>内容复杂度:</strong> ${analysis.contentSummary.contentComplexity}</p>
+                    <p><strong>推荐分类:</strong> ${analysis.contentSummary.recommendedCategory}</p>
+                    <p><strong>主要颜色:</strong> ${analysis.colorAnalysis.dominantColors.map(color => 
+                        `<span class="color-swatch" style="background-color: ${color.hex}"></span>${color.hex}`
+                    ).join(', ')}</p>
+                    <p><strong>推荐标签:</strong></p>
+                    <div class="tags">
+                        ${analysis.suggestedTags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                    </div>
+                `;
+                
+                // 显示结果区域
+                document.getElementById('thumbnailResults').style.display = 'block';
+                document.getElementById('analysisResults').style.display = 'block';
+                
+                console.log('完整流程测试完成');
+                alert('完整流程测试完成！请查看下方结果。');
+                
+            } catch (error) {
+                console.error('完整流程测试失败:', error);
+                alert('完整流程测试失败: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-magic"></i> 完整流程测试';
+            }
+        }
+        
+        // 格式化文件大小
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+    </script>
+</body>
+</html>

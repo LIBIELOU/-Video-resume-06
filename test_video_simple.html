@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视频播放测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .video-item {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .video-item:hover {
+            background-color: #f9f9f9;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            z-index: 1000;
+        }
+        .modal-content {
+            position: relative;
+            margin: 50px auto;
+            padding: 20px;
+            width: 80%;
+            max-width: 800px;
+            background-color: white;
+            border-radius: 8px;
+        }
+        .close {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        video {
+            width: 100%;
+            max-height: 500px;
+        }
+        .video-info {
+            margin-top: 15px;
+        }
+        .console-log {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f1f1f1;
+            border-radius: 5px;
+            font-family: monospace;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>视频播放功能测试</h1>
+        <p>点击下面的视频项测试播放功能：</p>
+        
+        <div class="video-item" onclick="playVideo('https://sample-videos.com/video123/mp4/720/big_buck_bunny_720p_1mb.mp4', '测试视频1', '这是一个测试视频')">
+            <h3>测试视频1</h3>
+            <p>使用sample-videos.com的测试视频</p>
+        </div>
+        
+        <div class="video-item" onclick="playVideo('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4', '测试视频2', '这是另一个测试视频')">
+            <h3>测试视频2</h3>
+            <p>使用Google的测试视频</p>
+        </div>
+        
+        <div class="video-item" onclick="playVideo('https://www.w3schools.com/html/mov_bbb.mp4', '测试视频3', '这是W3Schools的测试视频')">
+            <h3>测试视频3</h3>
+            <p>使用W3Schools的测试视频</p>
+        </div>
+        
+        <div class="console-log" id="consoleLog">
+            <strong>控制台输出：</strong><br>
+        </div>
+    </div>
+
+    <!-- 视频模态框 -->
+    <div id="videoModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <video id="videoPlayer" controls>
+                您的浏览器不支持 HTML5 视频播放。
+            </video>
+            <div class="video-info">
+                <h3 id="videoTitle"></h3>
+                <p id="videoDescription"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function log(message) {
+            const consoleLog = document.getElementById('consoleLog');
+            const time = new Date().toLocaleTimeString();
+            consoleLog.innerHTML += `[${time}] ${message}<br>`;
+            consoleLog.scrollTop = consoleLog.scrollHeight;
+        }
+
+        function playVideo(videoUrl, title, description) {
+            log(`尝试播放视频: ${title}`);
+            log(`视频URL: ${videoUrl}`);
+            
+            const videoModal = document.getElementById('videoModal');
+            const videoPlayer = document.getElementById('videoPlayer');
+            const videoTitle = document.getElementById('videoTitle');
+            const videoDescription = document.getElementById('videoDescription');
+            
+            if (!videoModal || !videoPlayer || !videoTitle || !videoDescription) {
+                log('错误: 找不到视频模态框元素');
+                return;
+            }
+            
+            log('找到所有视频模态框元素');
+            
+            // 设置视频源和标题
+            videoPlayer.src = videoUrl;
+            videoTitle.textContent = title;
+            videoDescription.textContent = description || '';
+            
+            // 添加事件监听器
+            videoPlayer.onloadstart = () => log('视频开始加载');
+            videoPlayer.onloadeddata = () => log('视频数据已加载');
+            videoPlayer.oncanplay = () => log('视频可以播放');
+            videoPlayer.onerror = (e) => {
+                log(`视频加载错误: ${e.message || '未知错误'}`);
+                log(`错误代码: ${videoPlayer.error ? videoPlayer.error.code : '未知'}`);
+            };
+            
+            // 加载视频
+            videoPlayer.load();
+            log('视频加载命令已执行');
+            
+            // 显示模态框
+            videoModal.style.display = 'block';
+            log('模态框已显示');
+        }
+
+        function closeModal() {
+            const videoModal = document.getElementById('videoModal');
+            const videoPlayer = document.getElementById('videoPlayer');
+            
+            if (videoModal) {
+                videoModal.style.display = 'none';
+            }
+            
+            if (videoPlayer) {
+                videoPlayer.pause();
+                videoPlayer.currentTime = 0;
+            }
+            
+            log('模态框已关闭');
+        }
+
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            const videoModal = document.getElementById('videoModal');
+            if (event.target === videoModal) {
+                closeModal();
+            }
+        }
+
+        // 页面加载完成后的日志
+        window.onload = function() {
+            log('页面加载完成');
+            log('视频播放测试已准备就绪');
+        }
+    </script>
+</body>
+</html>

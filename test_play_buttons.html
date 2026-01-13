@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>播放按钮测试</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            padding: 20px;
+            background: #222;
+        }
+        .test-container {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #555;
+        }
+        .test-title {
+            color: #fff;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <h1 style="color: #fff; text-align: center;">播放按钮测试页面</h1>
+    
+    <div class="test-container">
+        <h2 class="test-title">商业广告视频播放按钮</h2>
+        <div class="video-item">
+            <div class="video-thumbnail">
+                <img src="https://picsum.photos/seed/video2/400/225.jpg" alt="视频缩略图" style="width: 400px; height: 225px;">
+                <div class="play-overlay">
+                    <i class="fas fa-play"></i>
+                </div>
+            </div>
+            <h4 style="color: #fff;">商业广告</h4>
+            <p style="color: #aaa;">品牌创意视频制作</p>
+        </div>
+    </div>
+    
+    <div class="test-container">
+        <h2 class="test-title">纪录片播放按钮</h2>
+        <div class="video-item">
+            <div class="video-thumbnail">
+                <img src="https://picsum.photos/seed/video3/400/225.jpg" alt="视频缩略图" style="width: 400px; height: 225px;">
+                <div class="play-overlay">
+                    <i class="fas fa-play"></i>
+                </div>
+            </div>
+            <h4 style="color: #fff;">纪录片</h4>
+            <p style="color: #aaa;">人文纪实影像作品</p>
+        </div>
+    </div>
+    
+    <div class="test-container">
+        <h2 class="test-title">艺术短片播放按钮</h2>
+        <div class="video-item">
+            <div class="video-thumbnail">
+                <img src="https://picsum.photos/seed/video4/400/225.jpg" alt="视频缩略图" style="width: 400px; height: 225px;">
+                <div class="play-overlay">
+                    <i class="fas fa-play"></i>
+                </div>
+            </div>
+            <h4 style="color: #fff;">艺术短片</h4>
+            <p style="color: #aaa;">实验性视觉创作</p>
+        </div>
+    </div>
+    
+    <div class="test-container">
+        <h2 class="test-title">精选视频播放按钮</h2>
+        <div class="video-container" style="width: 400px; height: 225px;">
+            <video poster="https://picsum.photos/seed/video1/400/225.jpg" style="width: 100%; height: 100%;">
+                <source src="#" type="video/mp4">
+                您的浏览器不支持 HTML5 视频播放。
+            </video>
+            <div class="video-controls">
+                <button class="play-btn">
+                    <i class="fas fa-play"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="test-container">
+        <h2 class="test-title">特效作品播放按钮</h2>
+        <div class="effect-item">
+            <div class="effect-preview" style="width: 400px; height: 300px;">
+                <img src="https://picsum.photos/seed/effect1/600/400.jpg" alt="特效预览" style="width: 100%; height: 100%;">
+                <div class="effect-hover">
+                    <div class="effect-info">
+                        <h3>3D建模与渲染</h3>
+                        <p>高质量三维建模与渲染技术</p>
+                        <button class="view-btn">查看详情</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 添加悬停效果测试
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('测试页面加载完成');
+            
+            // 测试悬停效果
+            const videoItems = document.querySelectorAll('.video-item');
+            videoItems.forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    console.log('鼠标悬停在视频项上');
+                });
+                item.addEventListener('mouseleave', function() {
+                    console.log('鼠标离开视频项');
+                });
+            });
+            
+            // 测试特效作品悬停
+            const effectItems = document.querySelectorAll('.effect-item');
+            effectItems.forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    console.log('鼠标悬停在特效作品上');
+                });
+                item.addEventListener('mouseleave', function() {
+                    console.log('鼠标离开特效作品');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

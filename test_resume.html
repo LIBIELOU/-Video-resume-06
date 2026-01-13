@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简历功能测试</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+        }
+        
+        .test-container {
+            padding: 20px;
+            text-align: center;
+        }
+        
+        /* 简历侧边栏样式 */
+        .resume-sidebar {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            width: 60%;
+            max-width: 800px;
+            max-height: 90vh;
+            background: rgba(20, 20, 35, 0.95);
+            z-index: 9999;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            border-radius: 20px;
+            opacity: 0;
+            visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            color: #e5e5e5;
+        }
+
+        .resume-sidebar.open {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .resume-content {
+            padding: 40px;
+            max-width: 100%;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .resume-header {
+            position: relative;
+            margin-bottom: 30px;
+            padding: 25px 20px;
+            background: rgba(102, 126, 234, 0.15);
+            border-radius: 15px;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            text-align: center;
+        }
+
+        .resume-header h2 {
+            color: #fff;
+            font-size: 1.8rem;
+            margin: 0;
+        }
+
+        .resume-section {
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .resume-section h3 {
+            color: #667eea;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .resume-info p {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        /* 简历背景遮罩 */
+        .resume-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            z-index: 9998;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .resume-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* 简历切换按钮 */
+        .resume-toggle {
+            position: fixed;
+            top: 50%;
+            left: 30px;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 15px;
+            border-radius: 50px;
+            cursor: pointer;
+            z-index: 9999;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .resume-toggle:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+            transform: translateY(-50%) translateX(-3px);
+        }
+
+        .resume-toggle.active {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        }
+
+        .resume-toggle.active .icon-open {
+            display: none;
+        }
+
+        .resume-toggle.active .icon-close {
+            display: block;
+        }
+
+        .resume-toggle:not(.active) .icon-close {
+            display: none;
+        }
+
+        /* 保存简历按钮 */
+        .save-resume-btn {
+            position: fixed;
+            top: 50%;
+            right: 30px;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            z-index: 9999;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 10px 30px rgba(40, 167, 69, 0.4);
+            font-weight: 500;
+        }
+
+        .save-resume-btn:hover {
+            background: linear-gradient(135deg, #20c997 0%, #28a745 100%);
+            box-shadow: 0 15px 40px rgba(40, 167, 69, 0.5);
+            transform: translateY(-50%) translateX(3px);
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>简历功能测试页面</h1>
+        <p>点击左侧的"我的简历"按钮来测试简历功能</p>
+    </div>
+
+    <!-- 简历侧边栏 -->
+    <div id="resumeSidebar" class="resume-sidebar">
+        <div class="resume-content">
+            <div class="resume-header">
+                <h2>个人简历</h2>
+            </div>
+            
+            <div class="resume-section">
+                <h3><i class="fas fa-user"></i> 个人信息</h3>
+                <div class="resume-info">
+                    <p><strong>姓名：</strong>毕文浩</p>
+                    <p><strong>性别：</strong>男</p>
+                    <p><strong>年龄：</strong>28岁</p>
+                    <p><strong>工作时长：</strong>7年</p>
+                    <p><strong>求职意向：</strong>视频剪辑</p>
+                    <p><strong>期望薪资：</strong>20-24K</p>
+                    <p><strong>期望城市：</strong>上海</p>
+                    <p><strong>电话：</strong>13283545328</p>
+                    <p><strong>微信号：</strong>18734762449</p>
+                    <p><strong>邮箱：</strong>1563345360@qq.com</p>
+                </div>
+            </div>
+            
+            <div class="resume-section">
+                <h3><i class="fas fa-briefcase"></i> 工作经历</h3>
+                <div class="resume-item">
+                    <h4>新媒体运营</h4>
+                    <p>2024.11 - 2025.12 | 上海天帧科技</p>
+                    <ul>
+                        <li>服务金融客户，负责视觉设计</li>
+                        <li>深度理解金融行业视觉调性</li>
+                        <li>熟练运用AIGC工具</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="resume-section">
+                <h3><i class="fas fa-graduation-cap"></i> 教育背景</h3>
+                <div class="resume-item">
+                    <h4>动画专业</h4>
+                    <p>2016 - 2020 | 太原理工大学现代科技学院</p>
+                    <p>本科学历</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 简历背景遮罩 -->
+    <div class="resume-overlay" id="resumeOverlay"></div>
+    
+    <!-- 简历切换按钮 -->
+    <button class="resume-toggle" onclick="toggleResumeSidebar()">
+        <i class="fas fa-user-circle icon-open"></i>
+        <i class="fas fa-times-circle icon-close" style="display: none;"></i>
+        <span class="btn-text">我的简历</span>
+    </button>
+    
+    <!-- 保存简历按钮 -->
+    <button class="save-resume-btn" onclick="saveResumeContent()">
+        <i class="fas fa-save"></i>
+        <span>保存简历</span>
+    </button>
+
+    <script>
+        // 简历侧边栏功能
+        function toggleResumeSidebar() {
+            const sidebar = document.getElementById('resumeSidebar');
+            const overlay = document.getElementById('resumeOverlay');
+            const toggleBtn = document.querySelector('.resume-toggle');
+            
+            if (sidebar.classList.contains('open')) {
+                // 关闭简历
+                sidebar.classList.remove('open');
+                overlay.classList.remove('show');
+                toggleBtn.classList.remove('active');
+            } else {
+                // 打开简历
+                sidebar.classList.add('open');
+                overlay.classList.add('show');
+                toggleBtn.classList.add('active');
+            }
+        }
+
+        // 保存简历内容
+        function saveResumeContent() {
+            const resumeContent = document.getElementById('resumeSidebar').innerHTML;
+            localStorage.setItem('resumeContent', resumeContent);
+            alert('简历内容已保存');
+        }
+
+        // 简历遮罩点击关闭
+        document.getElementById('resumeOverlay').addEventListener('click', toggleResumeSidebar);
+
+        // ESC键关闭简历
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const sidebar = document.getElementById('resumeSidebar');
+                if (sidebar && sidebar.classList.contains('open')) {
+                    toggleResumeSidebar();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

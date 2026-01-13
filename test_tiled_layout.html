@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI摄影作品和AI动画设计平铺布局测试</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            background: linear-gradient(180deg, #0a0a0a 0%, #121212 100%);
+            min-height: 100vh;
+        }
+        
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .test-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .test-header h1 {
+            color: #ffffff;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #7878c6 0%, #ff78c6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .test-header p {
+            color: #a5a5a5;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .category-section {
+            margin-bottom: 60px;
+        }
+        
+        .category-title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: #ffffff;
+            position: relative;
+        }
+        
+        .category-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #7878c6, transparent);
+        }
+        
+        .view-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            color: #ffffff;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            z-index: 1;
+            text-decoration: none;
+            margin-top: 10px;
+        }
+        
+        .view-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(120, 120, 198, 0.8) 0%, rgba(255, 120, 198, 0.8) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+        
+        .view-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(120, 120, 198, 0.3);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .view-btn:hover::before {
+            opacity: 1;
+        }
+        
+        .view-btn::after {
+            content: '\f00e';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            font-size: 0.85em;
+            margin-left: 4px;
+        }
+        
+        .layout-info {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #a5a5a5;
+            text-align: center;
+        }
+        
+        .layout-info i {
+            color: #7878c6;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="test-header">
+            <h1>AI摄影作品和AI动画设计平铺布局</h1>
+            <p>测试图片按照实际大小正常平铺显示的效果</p>
+        </div>
+        
+        <div class="layout-info">
+            <i class="fas fa-info-circle"></i>
+            现在图片将按照实际大小平铺显示，不再限制为固定的高度布局
+        </div>
+        
+        <!-- AI摄影作品分类 -->
+        <div class="category-section">
+            <h2 class="category-title">一、AI摄影作品</h2>
+            <div class="aigc-grid">
+                <div class="portfolio-item">
+                    <div class="item-image">
+                        <img src="https://picsum.photos/seed/photo1/400/300.jpg" alt="AI摄影作品1">
+                        <div class="item-overlay">
+                            <div class="item-content">
+                                <h3>自然风光</h3>
+                                <p>AI生成的超现实主义自然风光摄影作品</p>
+                                <button class="view-btn" onclick="openImageModal('https://picsum.photos/seed/photo1/800/600.jpg', '自然风光', 'AI生成的超现实主义自然风光摄影作品')">查看大图</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="portfolio-item">
+                    <div class="item-image">
+                        <img src="https://picsum.photos/seed/photo2/350/450.jpg" alt="AI摄影作品2">
+                        <div class="item-overlay">
+                            <div class="item-content">
+                                <h3>城市建筑</h3>
+                                <p>AI创作的现代城市建筑摄影作品</p>
+                                <button class="view-btn" onclick="openImageModal('https://picsum.photos/seed/photo2/700/900.jpg', '城市建筑', 'AI创作的现代城市建筑摄影作品')">查看大图</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="portfolio-item">
+                    <div class="item-image">
+                        <img src="https://picsum.photos/seed/photo3/500/350.jpg" alt="AI摄影作品3">
+                        <div class="item-overlay">
+                            <div class="item-content">
+                                <h3>人物肖像</h3>
+                                <p>AI生成的人物肖像摄影作品</p>
+                                <button class="view-btn" onclick="openImageModal('https://picsum.photos/seed/photo3/1000/700.jpg', '人物肖像', 'AI生成的人物肖像摄影作品')">查看大图</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="portfolio-item">
+                    <div class="item-image">
+                        <img src="https://picsum.photos/seed/photo4/300/400.jpg" alt="AI摄影作品4">
+                        <div class="item-overlay">
+                            <div class="item-content">
+                                <h3>抽象艺术</h3>
+                                <p>AI创作的抽象艺术摄影作品</p>
+                                <button class="view-btn" onclick="openImageModal('https://picsum.photos/seed/photo4/600/800.jpg', '抽象艺术', 'AI创作的抽象艺术摄影作品')">查看大图</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="portfolio-item">
+                    <div class="item-image">
+                        <img src="https://picsum.photos/seed/photo5/450/300.jpg" alt="AI摄影作品5">
+                        <div class="item-overlay">
+                            <div class="item-content">
+                                <h3>动物世界</h3>
+                                <p>AI生成的野生动物摄影作品</p>
+                                <button class="view-btn" onclick="openImageModal('https://picsum.photos/seed/photo5/900/600.jpg', '动物世界', 'AI生成的野生动物摄影作品')">查看大图</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- AI动画设计分类 -->
+        <div class="category-section">
+            <h2 class="category-title">三、AI动画设计</h2>
+            <div class="aigc-grid">
+                <div class="portfolio-item">
+                    <div class="item-image">
+                        <img src="https://picsum.photos/seed/animation1/400/250.jpg" alt="AI动画设计1">
+                        <div class="item-overlay">
+                            <div class="item-content">
+                                <h3>角色动画</h3>
+                                <p>AI创作的角色动画设计作品</p>
+                                <button class="view-btn" onclick="openImageModal('https://picsum.photos/seed/animation1/800/500.jpg', '角色动画', 'AI创作的角色动画设计作品')">查看大图</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="portfolio-item">
+                    <div class="item-image">
+                        <img src="https://picsum.photos/seed/animation2/350/400.jpg" alt="AI动画设计2">
+                        <div class="item-overlay">
+                            <div class="item-content">
+                                <h3>场景设计</h3>
+                                <p>AI生成的动画场景设计作品</p>
+                                <button class="view-btn" onclick="openImageModal('https://picsum.photos/seed/animation2/700/800.jpg', '场景设计', 'AI生成的动画场景设计作品')">查看大图</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="portfolio-item">
+                    <div class="item-image">
+                        <img src="https://picsum.photos/seed/animation3/500/300.jpg" alt="AI动画设计3">
+                        <div class="item-overlay">
+                            <div class="item-content">
+                                <h3>特效动画</h3>
+                                <p>AI创作的视觉特效动画作品</p>
+                                <button class="view-btn" onclick="openImageModal('https://picsum.photos/seed/animation3/1000/600.jpg', '特效动画', 'AI创作的视觉特效动画作品')">查看大图</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="portfolio-item">
+                    <div class="item-image">
+                        <img src="https://picsum.photos/seed/animation4/300/350.jpg" alt="AI动画设计4">
+                        <div class="item-overlay">
+                            <div class="item-content">
+                                <h3>动态插画</h3>
+                                <p>AI驱动的动态插画设计作品</p>
+                                <button class="view-btn" onclick="openImageModal('https://picsum.photos/seed/animation4/600/700.jpg', '动态插画', 'AI驱动的动态插画设计作品')">查看大图</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // 确保页面加载完成后再添加事件监听器
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('平铺布局测试页面已加载');
+            
+            // 添加动画效果
+            const portfolioItems = document.querySelectorAll('.portfolio-item');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry, index) => {
+                    if (entry.isIntersecting) {
+                        setTimeout(() => {
+                            entry.target.style.opacity = '1';
+                            entry.target.style.transform = 'scale(1)';
+                        }, index * 100);
+                    }
+                });
+            });
+            
+            portfolioItems.forEach(item => {
+                observer.observe(item);
+            });
+        });
+    </script>
+</body>
+</html>

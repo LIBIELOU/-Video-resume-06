@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片点击测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        
+        .test-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .test-image {
+            width: 200px;
+            height: 150px;
+            object-fit: cover;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            margin: 10px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .test-image:hover {
+            transform: scale(1.05);
+            border-color: #007bff;
+        }
+        
+        .test-result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .code-block {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        
+        .test-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1>图片点击功能诊断测试</h1>
+    
+    <div class="test-container">
+        <h2>测试1: 直接函数调用</h2>
+        <button onclick="testDirectCall()">测试直接调用openImageModal函数</button>
+        <div id="test1-result"></div>
+    </div>
+    
+    <div class="test-container">
+        <h2>测试2: onclick属性方式</h2>
+        <img src="https://picsum.photos/seed/test1/200/150.jpg" class="test-image" 
+             onclick="testOnclickAttribute(this)" alt="测试图片1">
+        <div id="test2-result"></div>
+    </div>
+    
+    <div class="test-container">
+        <h2>测试3: addEventListener方式</h2>
+        <img src="https://picsum.photos/seed/test2/200/150.jpg" class="test-image" 
+             id="test-image-3" alt="测试图片2">
+        <div id="test3-result"></div>
+    </div>
+    
+    <div class="test-container">
+        <h2>测试4: 模拟AI摄影作品样式</h2>
+        <div class="test-section" style="position: relative; overflow: hidden; border-radius: 8px;">
+            <img src="https://picsum.photos/seed/photography/200/150.jpg" 
+                 class="test-image" id="test-image-4" alt="AI摄影作品">
+            <div style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.7); color: white; padding: 10px; pointer-events: none;">
+                <h3>AI摄影作品</h3>
+                <p>测试图片点击功能</p>
+            </div>
+        </div>
+        <div id="test4-result"></div>
+    </div>
+    
+    <div class="test-container">
+        <h2>测试5: 模拟AI动画设计样式</h2>
+        <div class="test-section" style="position: relative; overflow: hidden; border-radius: 8px;">
+            <img src="https://picsum.photos/seed/animation/200/150.jpg" 
+                 class="test-image" id="test-image-5" alt="AI动画设计">
+            <div style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.7); color: white; padding: 10px; pointer-events: none;">
+                <h3>AI动画设计</h3>
+                <p>测试图片点击功能</p>
+            </div>
+        </div>
+        <div id="test5-result"></div>
+    </div>
+    
+    <div class="test-container">
+        <h2>测试6: 检查CSS pointer-events</h2>
+        <div class="test-section" style="position: relative; overflow: hidden; border-radius: 8px;">
+            <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255,0,0,0.2); z-index: 5; pointer-events: none;"></div>
+            <img src="https://picsum.photos/seed/pointerevents/200/150.jpg" 
+                 class="test-image" id="test-image-6" alt="测试pointer-events">
+        </div>
+        <div id="test6-result"></div>
+    </div>
+    
+    <div class="test-container">
+        <h2>测试7: 检查z-index层级</h2>
+        <div class="test-section" style="position: relative; overflow: hidden; border-radius: 8px;">
+            <img src="https://picsum.photos/seed/zindex/200/150.jpg" 
+                 class="test-image" id="test-image-7" alt="测试z-index" style="position: relative; z-index: 10;">
+            <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,255,0,0.2); z-index: 8;"></div>
+        </div>
+        <div id="test7-result"></div>
+    </div>
+
+    <script>
+        // 模拟openImageModal函数
+        function openImageModal(imageSrc, title, description) {
+            alert(`图片模态框已打开\n\n图片: ${imageSrc}\n标题: ${title}\n描述: ${description}`);
+            return true;
+        }
+        
+        // 测试1: 直接函数调用
+        function testDirectCall() {
+            const result = document.getElementById('test1-result');
+            try {
+                const success = openImageModal('https://picsum.photos/seed/direct/800/600.jpg', '直接调用测试', '这是直接调用函数的测试');
+                if (success) {
+                    result.innerHTML = '<div class="test-result success">✓ 直接函数调用成功</div>';
+                }
+            } catch (error) {
+                result.innerHTML = `<div class="test-result error">✗ 直接函数调用失败: ${error.message}</div>`;
+            }
+        }
+        
+        // 测试2: onclick属性方式
+        function testOnclickAttribute(imgElement) {
+            const result = document.getElementById('test2-result');
+            try {
+                const success = openImageModal(imgElement.src, 'onclick属性测试', '这是使用onclick属性的测试');
+                if (success) {
+                    result.innerHTML = '<div class="test-result success">✓ onclick属性方式成功</div>';
+                }
+            } catch (error) {
+                result.innerHTML = `<div class="test-result error">✗ onclick属性方式失败: ${error.message}</div>`;
+            }
+        }
+        
+        // 测试3: addEventListener方式
+        document.addEventListener('DOMContentLoaded', function() {
+            const testImage3 = document.getElementById('test-image-3');
+            if (testImage3) {
+                testImage3.addEventListener('click', function() {
+                    const result = document.getElementById('test3-result');
+                    try {
+                        const success = openImageModal(this.src, 'addEventListener测试', '这是使用addEventListener的测试');
+                        if (success) {
+                            result.innerHTML = '<div class="test-result success">✓ addEventListener方式成功</div>';
+                        }
+                    } catch (error) {
+                        result.innerHTML = `<div class="test-result error">✗ addEventListener方式失败: ${error.message}</div>`;
+                    }
+                });
+            }
+            
+            // 测试4: 模拟AI摄影作品样式
+            const testImage4 = document.getElementById('test-image-4');
+            if (testImage4) {
+                testImage4.addEventListener('click', function() {
+                    const result = document.getElementById('test4-result');
+                    try {
+                        const success = openImageModal(this.src, 'AI摄影作品测试', '这是模拟AI摄影作品样式的测试');
+                        if (success) {
+                            result.innerHTML = '<div class="test-result success">✓ AI摄影作品样式点击成功</div>';
+                        }
+                    } catch (error) {
+                        result.innerHTML = `<div class="test-result error">✗ AI摄影作品样式点击失败: ${error.message}</div>`;
+                    }
+                });
+            }
+            
+            // 测试5: 模拟AI动画设计样式
+            const testImage5 = document.getElementById('test-image-5');
+            if (testImage5) {
+                testImage5.addEventListener('click', function() {
+                    const result = document.getElementById('test5-result');
+                    try {
+                        const success = openImageModal(this.src, 'AI动画设计测试', '这是模拟AI动画设计样式的测试');
+                        if (success) {
+                            result.innerHTML = '<div class="test-result success">✓ AI动画设计样式点击成功</div>';
+                        }
+                    } catch (error) {
+                        result.innerHTML = `<div class="test-result error">✗ AI动画设计样式点击失败: ${error.message}</div>`;
+                    }
+                });
+            }
+            
+            // 测试6: 检查CSS pointer-events
+            const testImage6 = document.getElementById('test-image-6');
+            if (testImage6) {
+                testImage6.addEventListener('click', function() {
+                    const result = document.getElementById('test6-result');
+                    try {
+                        const success = openImageModal(this.src, 'pointer-events测试', '这是测试pointer-events穿透的测试');
+                        if (success) {
+                            result.innerHTML = '<div class="test-result success">✓ pointer-events穿透成功</div>';
+                        }
+                    } catch (error) {
+                        result.innerHTML = `<div class="test-result error">✗ pointer-events穿透失败: ${error.message}</div>`;
+                    }
+                });
+            }
+            
+            // 测试7: 检查z-index层级
+            const testImage7 = document.getElementById('test-image-7');
+            if (testImage7) {
+                testImage7.addEventListener('click', function() {
+                    const result = document.getElementById('test7-result');
+                    try {
+                        const success = openImageModal(this.src, 'z-index测试', '这是测试z-index层级的测试');
+                        if (success) {
+                            result.innerHTML = '<div class="test-result success">✓ z-index层级正确，点击成功</div>';
+                        }
+                    } catch (error) {
+                        result.innerHTML = `<div class="test-result error">✗ z-index层级问题导致点击失败: ${error.message}</div>`;
+                    }
+                });
+            }
+        });
+        
+        // 页面加载完成后显示说明
+        document.addEventListener('DOMContentLoaded', function() {
+            const info = document.createElement('div');
+            info.className = 'test-result info';
+            info.innerHTML = `
+                <strong>测试说明:</strong><br>
+                1. 点击各个测试图片和按钮，查看哪种方式可以正常触发openImageModal函数<br>
+                2. 如果某个测试失败，说明对应的实现方式存在问题<br>
+                3. 特别关注测试4-7，它们模拟了实际网站中的样式和结构<br>
+                4. 检查浏览器控制台是否有JavaScript错误信息
+            `;
+            document.body.insertBefore(info, document.body.firstChild.nextSibling);
+        });
+    </script>
+</body>
+</html>
